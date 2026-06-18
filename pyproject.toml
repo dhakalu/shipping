@@ -1,0 +1,18 @@
+[project]
+name = "shipping-label-generation"
+version = "0.1.0"
+description = "A shipping label and quote generation system using the Strategy pattern for flexible carrier options."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.3.0"]
+
+[tool.pylint.main]
+# Ensure local package imports like `from src.domain import ...` resolve in linting.
+init-hook = "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd()))"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["*_test.py"]
