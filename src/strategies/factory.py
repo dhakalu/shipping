@@ -6,6 +6,7 @@ from src.strategies.weighted import WeightBasedStrategy
 from src .strategies.eco_carrier import EcoCarrierStrategy
 from src.strategies.express_carrier import ExpressCarrierStrategy
 from src.domain import Price, Percentage
+from decimal import Decimal
 
 class StrategyFactory:
 
@@ -31,10 +32,16 @@ class StrategyFactory:
             )
         elif option.name == ShippingOptions.EXPRESS:
             configs = option.configs
+            remote_multiplier = Decimal(str(configs.remote_multiplier))
+            surcharge_percent = (
+                remote_multiplier - Decimal("1")
+                if remote_multiplier > Decimal("1")
+                else remote_multiplier
+            )
             return ExpressCarrierStrategy(
                 base_fee=Price(configs.base_fee),
                 fragile_sub_charge=Price(configs.fragile_surcharge),
-                remote_multiplier=Percentage(configs.remote_multiplier),
+                remote_multiplier=Percentage(surcharge_percent),
                 supports_hazardous=configs.supports_hazardous
             )
         else:

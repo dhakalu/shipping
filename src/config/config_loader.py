@@ -13,7 +13,8 @@ class YamlConfigLoader:
 
     def load(self, config_path: str) -> ShippingConfigs:
 
-        with open(config_path, "+r") as f:
+        with open(config_path, "r") as f:
             content = f.read()
             parsed_yamal = load_yaml(content)
-            return ShippingConfigs(**parsed_yamal)
+            shipping_config = parsed_yamal.get("shipping", parsed_yamal)
+            return ShippingConfigs(**shipping_config)

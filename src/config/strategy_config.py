@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Any, Literal, Annotated, Union
 from enum import Enum
 
-class ShippingOptions(Enum):
+class ShippingOptions(str, Enum):
     FLAT_RATE = "flat_rate"
     WEIGHT_BASED ="weight_based"
     ECO = "eco"
@@ -31,24 +31,24 @@ class ExpressCarrierConfigs(BaseShippingConfig):
     remote_multiplier: Decimal 
     supports_hazardous: bool 
 
-class BaseShippingOption:
+class BaseShippingOption(BaseModel):
     description: str 
     available: bool 
 
 class FlatRateShippingOption(BaseShippingOption):
-    name: Literal[ShippingOptions.FLAT_RATE]
+    name: Literal[ShippingOptions.FLAT_RATE] = ShippingOptions.FLAT_RATE
     configs: FlatRateConfigs 
     
 class WeightBasedOption(BaseShippingOption):
-    name: Literal[ShippingOptions.WEIGHT_BASED]
+    name: Literal[ShippingOptions.WEIGHT_BASED] = ShippingOptions.WEIGHT_BASED
     configs: WeightBasedConfigs
 
 class EcoCarrierOption(BaseShippingOption):
-    name: Literal[ShippingOptions.ECO]
+    name: Literal[ShippingOptions.ECO] = ShippingOptions.ECO
     configs: EcoCarrierConfigs
 
 class ExpressCarrierOption(BaseShippingOption): 
-    name: Literal[ShippingOptions.EXPRESS] 
+    name: Literal[ShippingOptions.EXPRESS] = ShippingOptions.EXPRESS 
     configs: ExpressCarrierConfigs
 
 # Combine options dynamically using Pydantic's structural discriminator
@@ -63,17 +63,17 @@ ShippingOptionUnion = Annotated[
 ]
 
 
-class ConditionalOperator(Enum):
+class ConditionalOperator(str, Enum):
     GTE = "gte"
     LTE = "lte"
     NOT_CONTAINS = "not_contains"
 
-class PolicyCondition:
+class PolicyCondition(BaseModel):
     field: str 
     operator: ConditionalOperator
     value: Any
 
-class ShippingChoicePolicy:
+class ShippingChoicePolicy(BaseModel):
     priority: int
     option: ShippingOptions 
     conditions: list[PolicyCondition]
@@ -82,6 +82,6 @@ class ShippingChoicePolicy:
 class ShippingConfigs(BaseModel):
     model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
     options: list[ShippingOptionUnion]
-    autopick_policy: list[ShippingChoicePolicy]
+    autopick_policy: list[ShippingChoicePolicy] = Field(alias="auto_pick_policy")
 
 
