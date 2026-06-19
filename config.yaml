@@ -1,0 +1,68 @@
+shipping:
+  options:
+    - name: flat_rate
+      description: Flat rate delivery
+      available: true
+      configs:
+        base_fee: 7.25
+    - name: weight_based
+      description: Base price + price per kg
+      available: true
+      configs:
+        base_fee: 2.5
+        max_weight_kg: 1200
+        price_per_kg: 1.25
+        reject_overweight: false
+    - name: eco
+      description: Environment friendly shipping option. 
+      available: true
+      configs:
+        base_fee: 1.25
+        # subtract 10% from the final price as eco discount
+        green_discount_percent: 0.1
+        # do not allow eco option for longer trips
+        max_distance_km: 500
+    - name: express
+      description: Fastest delivery option 
+      available: true
+      configs:
+        base_fee: 10.5
+        fragile_surcharge: 5.75
+        # for locations that are remote add extra
+        # charge. 35% added to total price
+        remote_multiplier: 1.35
+        # allow harzardous items to be shipped
+        supports_hazardous: true 
+  auto_pick_policy:
+    - priority: 4
+      option: weight_based
+      # Weight basied option is allowed only when the 
+      # weight is greater or equal to 1 kg
+      conditions:
+        - field: weight
+          operator: gte
+          value: 1.0
+        - field: weight
+          operator: lte
+          value: 1200.0
+      # when weight based shippig cannot be done because
+      # of weight limit or other reasons fall back to these
+      fallback: [eco, express]
+    - priority: 3
+      option: eco
+      conditions:
+        - field: "distance"
+          operator: "lte"
+          value: 500.0    # Moved from policy to selection rule
+      fallback: ["flat_rate"]
+    - priority: 2
+      option: express
+      conditions:
+        - field: "tags"
+          operator: "not_contains"
+          value: "HAZARDOUS" # Moved from policy to selection rule
+      fallback: ["flat_rate"]
+    - priority: 1
+      option: flat_rate  
+      conditions: []
+      fallback: []
