@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "A shipping label and quote generation system using the Strategy pattern for flexible carrier options."
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pydantic-settings>=2.14.1",
+    "pyyaml>=6.0.3",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.3.0"]

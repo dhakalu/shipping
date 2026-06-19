@@ -1,26 +1,24 @@
 """Entry point of the application"""
 from decimal import Decimal
-
-from src.domain import Order, Category, CustomerTier, DestinationZone, Price, Percentage
-from src.strategies import ShippingStrategy, ExpressCarrierStrategy, EcoCarrierStrategy
+from typing import Literal
+from src.domain import Order, Category, CustomerTier, DestinationZone, Price 
+from src.strategies import StrategyFactory, ShippingStrategy 
 from src.service import QuoteService
+from src.config import ShippingSettings,YamlConfigLoader, ShippingOptions
 
 
 def main():
     """testing entrypoint"""
-    strategies: dict[str, ShippingStrategy] = {
-        "express_carrier": ExpressCarrierStrategy(
-            base_fee=Price(10.00),
-            fragile_sub_charge=Price(4.00),
-            remote_multiplier=Percentage(0.35),
-            supports_hazardous=True,
-        ),
-        "eco_carrier": EcoCarrierStrategy(
-            base_fee=Price(10.0),
-            green_discount_percent=Percentage(0.10),
-            max_distance_km=1200,
-        ),
-    }
+    settings = ShippingSettings()
+    yaml_loader = YamlConfigLoader()
+    print(settings.config_path)
+    shipping_config = yaml_loader.load(settings.config_path)
+    available_strategies: dict[
+        Literal[ShippingOptions.FLAT_RATE] | Literal[ShippingOptions.ECO] | Literal[ShippingOptions.EXPRESS] | Literal[ShippingOptions.WEIGHT_BASED], 
+        ShippingStrategy] = {}
+    for shipping_option in shipping_config.options:
+       available_strategies[shipping_option.name] =  StrategyFactory.create(shipping_option)
+    
 
     print("Hello from shipping-label-generation!")
     o = Order(
@@ -31,7 +29,7 @@ def main():
         CustomerTier.STANDARD,
         DestinationZone.REMOTE,
     )
-    strategy = strategies["express_carrier"]
+    strategy = available_strategies[ShippingOptions.EXPRESS]
     service = QuoteService(strategy)
     print(service.get_quote(o))
 
